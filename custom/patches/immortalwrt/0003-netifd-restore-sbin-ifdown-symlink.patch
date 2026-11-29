@@ -1,0 +1,22 @@
+From: custom
+Subject: [PATCH] netifd: restore /sbin/ifdown -> ifup symlink
+
+上游 8717f34b0bb (netifd: update to 2025-05-23) 把 sbin/ifdown 的 mode 从 120000 改成 100644，
+固件里 /sbin/ifdown 变成内容为 "ifup" 的普通文件、不可执行，LuCI 停止/重启接口报「没有权限」。
+---
+diff --git a/package/network/config/netifd/files/sbin/ifdown b/package/network/config/netifd/files/sbin/ifdown
+deleted file mode 100644
+index a0e5c176a33..00000000000
+--- a/package/network/config/netifd/files/sbin/ifdown
++++ /dev/null
+@@ -1 +0,0 @@
+-ifup
+\ No newline at end of file
+diff --git a/package/network/config/netifd/files/sbin/ifdown b/package/network/config/netifd/files/sbin/ifdown
+new file mode 120000
+index 00000000000..a0e5c176a33
+--- /dev/null
++++ b/package/network/config/netifd/files/sbin/ifdown
+@@ -0,0 +1 @@
++ifup
+\ No newline at end of file

@@ -51,6 +51,8 @@ done
 echo "==> 自有包 custom/packages -> package/custom"
 mkdir -p package/custom
 cp -a "$HERE"/packages/. package/custom/
+# 自有包可能经 Mac 拷贝，带 AppleDouble(._*) 会被装进固件
+find package/custom -name '._*' -delete
 
 echo "==> feeds: packages $PACKAGES_REV, luci $LUCI_FEED_REV"
 # luci feed 只更新不安装：package/mtk 下的 luci 应用要 include feeds/luci/luci.mk
@@ -64,6 +66,9 @@ for p in "$HERE"/patches/packages/*.patch; do
 done
 ./scripts/feeds update -i packages
 ./scripts/feeds install -a -p packages
+
+# 防回归：上游曾把 sbin/ifdown 提交成普通文件（见 patches/immortalwrt/0003）
+[ -L package/network/config/netifd/files/sbin/ifdown ] || { echo "!! sbin/ifdown 不是符号链接"; exit 1; }
 
 echo "==> .config"
 cp "$HERE/diffconfig" .config
